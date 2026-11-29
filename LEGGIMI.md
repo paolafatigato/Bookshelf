@@ -2,7 +2,7 @@
 
 ## Chi può fare cosa
 - **Tutti** (senza accesso o con qualsiasi account): guardano i libri e vedono se sono disponibili.
-- **Solo l'insegnante** (l'account Google scritto in `../firestore.rules`): Area insegnante, prestiti, archivio, catalogo.
+- **Solo l'insegnante** (l'account Google scritto in `firestore.rules`): Area insegnante, prestiti, archivio, catalogo.
 
 ## Come funziona
 1. I libri stanno di dorso sullo scaffale. Passando sopra con il mouse il libro si gira e mostra la copertina; un clic mostra la trama sul retro e apre la scheda. Su tablet e telefono: un tocco per la copertina, un secondo tocco per il retro.

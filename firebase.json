@@ -3,7 +3,17 @@
     "rules": "firestore.rules"
   },
   "hosting": {
-    "public": "Bookshelf",
-    "ignore": ["**/.*", "**/*.md", "google/**"]
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "firestore.rules",
+      "**/.*",
+      "**/.*/**",
+      "**/*.md",
+      "google/**",
+      "biblioteca-backup/**",
+      "vecchia-versione/**",
+      "**/node_modules/**"
+    ]
   }
 }
