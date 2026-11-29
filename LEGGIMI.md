@@ -5,7 +5,7 @@
 - **Solo l'insegnante** (l'account Google scritto in `firestore.rules`): Area insegnante, prestiti, archivio, catalogo.
 
 ## Come funziona
-1. I libri stanno di dorso sullo scaffale. Passando sopra con il mouse il libro si gira e mostra la copertina; un clic mostra la trama sul retro e apre la scheda. Su tablet e telefono: un tocco per la copertina, un secondo tocco per il retro.
+1. I libri stanno di dorso sullo scaffale. Passando sopra con il mouse il libro si gira e mostra la copertina; un clic solleva il libro al centro dello schermo, aperto sulla prima pagina dove si legge la storia, e apre la scheda; un clic sul libro, la ✕ o il tasto Esc lo rimettono a posto. Su tablet e telefono: un tocco per la copertina, un secondo tocco per aprirlo.
 2. Premi **Area insegnante** ed entra con Google.
 3. In **📖 In prestito** scegli libro, nome, classe e giorno.
 4. Quando il libro torna premi **Restituito**. Tutto resta in **🗂️ Archivio**.

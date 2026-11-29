@@ -32,6 +32,17 @@ const TINTE = [
   ["--pal-salmon", "--pal-night"],
 ];
 
+// colore del titolo sulla prima pagina: scuro (si legge sulla carta) e intonato alla copertina
+const INCHIOSTRI = {
+  blue: ["blue", "sky"],
+  "steel-blue": ["steel-blue", "aqua", "coral"], // sul corallo fa da colore complementare
+  forest: ["forest", "green", "lime", "pale-lime", "ivory"],
+  brown: ["brown", "wheat", "cream", "mustard", "lemon"],
+  charcoal: ["charcoal", "night", "slate", "cool-grey"],
+  magenta: ["magenta"],
+  plum: ["plum", "purple", "lilac", "lilac-light", "lavender", "salmon", "pink", "blush", "white", "rose-white"],
+};
+
 /* ---------------- utilità ---------------- */
 
 /** Crea un elemento. I testi entrano sempre come testo, mai come HTML. */
@@ -97,7 +108,8 @@ function colori(libro) {
   const [sfondo, testo] = libro.tinta
     ? ["--pal-" + libro.tinta, TINTE_CHIARE.includes(libro.tinta) ? "--pal-night" : "--pal-white"]
     : TINTE[impronta(libro) % TINTE.length];
-  return `--sfondo:var(${sfondo});--testo:var(${testo})`;
+  const inchiostro = Object.keys(INCHIOSTRI).find((k) => INCHIOSTRI[k].includes(sfondo.replace("--pal-", ""))) || "plum";
+  return `--sfondo:var(${sfondo});--testo:var(${testo});--inchiostro:var(--pal-${inchiostro})`;
 }
 
 function copertina(libro, alCaricamento) {
@@ -127,7 +139,7 @@ function carattereDorso(titolo, altezza, largo) {
   return f;
 }
 
-/** Un libro in 3D: sullo scaffale mostra il dorso, poi la copertina e infine il retro. */
+/** Un libro in 3D: sullo scaffale mostra il dorso, poi la copertina e infine si apre. */
 function volume(libro) {
   const n = impronta(libro);
   const faccia = (classe, ...figli) => el("span", { class: "faccia " + classe }, ...figli);
@@ -149,9 +161,8 @@ function volume(libro) {
         libro.adulti ? el("span", { class: "segnalino", "aria-hidden": "true" }, "⚠️") : null,
         liberi(libro) ? null : el("span", { class: "segnalino", "aria-hidden": "true" }, "⏳")
       ),
-      // il libro prende le proporzioni della foto, così la copertina si vede tutta
-      faccia("fronte", copertina(libro, (img) => nodo.style.setProperty("--r", img.naturalWidth / img.naturalHeight))),
-      faccia("quarta",
+      // la prima pagina, sotto la copertina: si legge quando il libro si apre
+      faccia("pagina",
         el("span", { class: "trama" },
           el("strong", {}, libro.titolo),
           libro.adulti ? el("b", { class: "per-adulti" }, "⚠️ For adults") : null,
@@ -161,6 +172,14 @@ function volume(libro) {
           el("span", {}, libro.descrizione || "No summary for this book yet.")
         )
       ),
+      // la copertina ha due lati: fuori la foto, dentro il risguardo colorato
+      faccia("fronte",
+        el("span", { class: "esterno" },
+          // il libro prende le proporzioni della foto, così la copertina si vede tutta
+          copertina(libro, (img) => nodo.style.setProperty("--r", img.naturalWidth / img.naturalHeight))),
+        el("span", { class: "interno" })
+      ),
+      faccia("quarta"),
       faccia("taglio"),
       faccia("sopra")
     )
@@ -193,45 +212,155 @@ function sfioraLibro(id) {
 }
 
 /**
- * Con il mouse: un clic mostra retro e scheda, un altro torna alla copertina.
- * Con dito o tastiera: il primo clic mostra la copertina, il secondo il retro.
+ * Con il mouse: un clic prende in mano il libro aperto e la scheda, un altro (sul libro) lo rimette a posto.
+ * Con dito o tastiera: il primo clic mostra la copertina, il secondo apre il libro.
  */
 function cliccaLibro(id, conMouse) {
   annullaSfioro();
   if (stato.aperto?.id === id) stato.aperto.girato = !stato.aperto.girato;
   else if (conMouse) stato.aperto = { id, girato: true };
   else stato.aperto = { id, girato: false };
-  mostraLibroAperto();
   if (stato.aperto.girato) apriPannello(catalogo().find((l) => l.id === id));
   else chiudiPannello();
-  // aspetta che il libro abbia finito di girarsi prima di centrarlo
-  setTimeout(centraLibro, 650);
+  mostraLibroAperto();
+  // la copertina sullo scaffale va centrata; il libro aperto invece arriva da solo al centro
+  if (!stato.aperto.girato) setTimeout(centraLibro, 650);
 }
 
-/** Mette ogni libro nella posizione giusta: di dorso, di copertina o sul retro. */
+/** Mette ogni libro nella posizione giusta: di dorso, di copertina o aperto ("girato"). */
 function mostraLibroAperto() {
-  document.querySelectorAll(".libro").forEach((nodo) => {
+  aggiornaMano(); // prima di tutto: il volo parte da come il libro appare adesso
+  document.querySelectorAll("#scaffali .libro").forEach((nodo) => {
     const aperto = stato.aperto?.id === nodo.dataset.id;
     const girato = aperto && stato.aperto.girato;
-    nodo.classList.toggle("aperto", aperto);
-    nodo.classList.toggle("girato", girato);
+    // in mano (o ancora in volo): sullo scaffale resta il suo posto vuoto
+    const preso = girato || inRitorno.has(nodo.dataset.id);
+    nodo.classList.toggle("aperto", aperto && !girato);
+    nodo.classList.toggle("preso", preso);
     nodo.setAttribute("aria-expanded", String(aperto));
-    const prossimo = !aperto ? "guarda la copertina" : girato ? "torna alla copertina" : "gira e leggi la trama";
+    const prossimo = !aperto ? "guarda la copertina" : "apri e leggi la storia";
     nodo.setAttribute("aria-label", `${nodo.title}: ${prossimo}`);
   });
 }
 
+/* ---------------- il libro in mano ---------------- */
+
+const DURATA_VOLO = 900; // come le transizioni di .in-mano in stile.css
+let inMano = null; // la copia del libro sollevata al centro dello schermo: { id, nodo }
+const inRitorno = new Map(); // copie che stanno tornando sullo scaffale
+
+const sulloScaffale = (id) => [...document.querySelectorAll("#scaffali .libro")].find((n) => n.dataset.id === id);
+
+function aggiornaMano() {
+  const voluto = stato.aperto?.girato ? stato.aperto.id : null;
+  if (inMano && inMano.id !== voluto) posa();
+  if (voluto && !inMano) prendi(voluto);
+}
+
+/** Dove e quanto grande sta il libro aperto: al centro dello spazio lasciato libero dalla scheda. */
+function postoInMano(nodo) {
+  const scheda = $("#scheda-laterale");
+  const dalBasso = matchMedia("(max-width: 900px)").matches;
+  const largo = document.documentElement.clientWidth - (dalBasso ? 0 : scheda.offsetWidth);
+  const alto = innerHeight - (dalBasso ? scheda.offsetHeight : 0);
+  const a = Number(nodo.style.getPropertyValue("--a"));
+  const proporzioni = Number(nodo.style.getPropertyValue("--r")) || 0.65;
+  // aperto, con la copertina a sinistra, il libro è largo circa 1,85 volte una pagina
+  const k = Math.min((largo * 0.9) / (a * proporzioni * 1.85), (alto * 0.76) / a, 2.4);
+  const w = a * proporzioni * k;
+  // la pagina sta un po' a destra del centro, per fare posto alla copertina
+  return { k, x: largo / 2 + w * 0.39, y: alto / 2, w, h: a * k };
+}
+
+/** Sistema la copia al suo posto in mano e restituisce lo spostamento che la riporta sullo scaffale. */
+function sistema(nodo, scaffale) {
+  const p = postoInMano(nodo);
+  nodo.style.setProperty("--k", p.k + "px");
+  nodo.style.left = p.x - p.w / 2 + "px";
+  nodo.style.top = p.y - p.h / 2 + "px";
+  const r = scaffale.getBoundingClientRect();
+  const scala = parseFloat(getComputedStyle(scaffale).getPropertyValue("--k")) / p.k;
+  return `translate(${r.left + r.width / 2 - p.x}px, ${r.top + r.height / 2 - p.y}px) scale(${scala})`;
+}
+
+/** Il libro esce dallo scaffale e, con un solo movimento, arriva al centro aprendosi. */
+function prendi(id) {
+  const originale = sulloScaffale(id);
+  if (!originale) return;
+  inRitorno.get(id)?.remove();
+  inRitorno.delete(id);
+
+  const nodo = originale.cloneNode(true);
+  nodo.classList.remove("preso", "girato");
+  nodo.classList.add("in-mano");
+  nodo.setAttribute("aria-label", `${originale.title}: chiudi il libro`);
+  nodo.addEventListener("click", riponi);
+  // il carattere del dorso dipende dalla posizione sullo scaffale: va copiato
+  const scritta = getComputedStyle(originale.querySelector(".dorso-titolo"));
+  Object.assign(nodo.querySelector(".dorso-titolo").style,
+    { fontFamily: scritta.fontFamily, fontWeight: scritta.fontWeight, letterSpacing: scritta.letterSpacing });
+  const avevaFocus = document.activeElement === originale;
+
+  document.body.append(nodo);
+  nodo.style.transition = "none";
+  nodo.style.transform = sistema(nodo, originale); // parte da dove si trova sullo scaffale
+  nodo.offsetWidth; // fissa la posizione di partenza prima di animare
+  nodo.style.transition = "";
+  nodo.style.transform = "none";
+  nodo.classList.add("aperto", "girato");
+  originale.classList.add("preso");
+  document.body.classList.add("libro-in-mano");
+  inMano = { id, nodo };
+  if (avevaFocus) nodo.focus({ preventScroll: true });
+}
+
+/** Il libro si richiude e torna al suo posto. */
+function posa() {
+  const { id, nodo } = inMano;
+  inMano = null;
+  document.body.classList.remove("libro-in-mano");
+  const originale = sulloScaffale(id);
+  // se non si vede più (filtrato, oppure siamo nell'area insegnante) sparisce subito
+  if (!originale || !originale.getClientRects().length) return nodo.remove();
+
+  const avevaFocus = nodo === document.activeElement || $("#scheda-laterale").contains(document.activeElement);
+  originale.classList.remove("aperto");
+  originale.classList.add("preso");
+  nodo.classList.remove("aperto", "girato");
+  nodo.style.pointerEvents = "none";
+  const k = nodo.style.getPropertyValue("--k");
+  const { left, top } = nodo.style;
+  const verso = sistema(nodo, originale);
+  // resta della grandezza di prima: cambia solo la trasformazione che lo porta a casa
+  nodo.style.setProperty("--k", k);
+  Object.assign(nodo.style, { left, top });
+  nodo.style.transform = verso;
+  inRitorno.set(id, nodo);
+  setTimeout(() => {
+    if (inRitorno.get(id) !== nodo) return;
+    inRitorno.delete(id);
+    nodo.remove();
+    const posto = sulloScaffale(id);
+    if (inMano?.id === id || !posto) return;
+    posto.classList.remove("preso");
+    if (avevaFocus) posto.focus({ preventScroll: true });
+  }, DURATA_VOLO);
+}
+
+// se cambia la finestra, il libro in mano si rimette al centro
+addEventListener("resize", () => {
+  const originale = inMano && sulloScaffale(inMano.id);
+  if (originale) sistema(inMano.nodo, originale);
+});
+
 function centraLibro() {
-  $(".libro.aperto")?.scrollIntoView({
-    behavior: "smooth",
-    inline: "center",
-    block: matchMedia("(max-width: 900px)").matches && stato.aperto.girato ? "start" : "nearest",
-  });
+  $("#scaffali .libro.aperto")?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
 }
 
 /** Rimette il libro sullo scaffale. */
 function riponi() {
-  const nodo = $(".libro.aperto");
+  // il focus torna sul libro: subito se è sullo scaffale, a fine volo se era in mano
+  const nodo = $("#scaffali .libro.aperto");
   const avevaFocus = $("#scheda-laterale").contains(document.activeElement);
   stato.aperto = null;
   mostraLibroAperto();
