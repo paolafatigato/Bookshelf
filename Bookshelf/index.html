@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ms Fatigato's Bookshelf</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#67288a">
+  <link rel="icon" href="icone/icona.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icone/icona-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Caveat:wght@500;700&family=Cormorant+Garamond:wght@700&family=Fraunces:ital,opsz,wght@0,9..144,500..800;1,9..144,400..700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+
+  <header class="testata">
+    <div>
+      <h1><span class="logo" aria-hidden="true">📚</span> <span>Ms Fatigato's <em>Bookshelf</em></span></h1>
+      <p>Tocca un libro per vederlo, toccalo ancora per leggere la trama!</p>
+    </div>
+    <button type="button" id="btn-area" class="btn btn-chiaro">🔑 Area insegnante</button>
+  </header>
+
+  <!-- ========== LIBRERIA (bambini) ========== -->
+  <main id="vista-libreria">
+    <div class="filtri">
+      <input type="search" id="cerca" placeholder="🔍 Cerca un libro…" aria-label="Cerca un libro">
+      <label class="solo-liberi"><input type="checkbox" id="solo-liberi"> Solo libri disponibili</label>
+      <div class="dividi">
+        <span id="etichetta-divisioni">Dividi per:</span>
+        <div id="divisioni" class="chips" role="group" aria-labelledby="etichetta-divisioni"></div>
+      </div>
+    </div>
+    <div id="scaffali"></div>
+  </main>
+
+  <!-- ========== AREA INSEGNANTE ========== -->
+  <main id="vista-docente" hidden>
+    <nav id="schede" class="schede"></nav>
+    <section id="pannello" class="pannello"></section>
+  </main>
+
+  <aside id="scheda-laterale" class="scheda-laterale" aria-label="Scheda del libro" inert>
+    <button type="button" class="chiudi" aria-label="Rimetti il libro sullo scaffale">✕</button>
+    <div id="scheda-corpo"></div>
+  </aside>
+
+  <dialog id="finestra">
+    <button type="button" class="chiudi" aria-label="Chiudi">✕</button>
+    <div id="finestra-corpo"></div>
+  </dialog>
+
+  <div id="messaggio" class="messaggio" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="libri.js"></script>
+  <script src="logica.js"></script>
+  <script src="archivio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

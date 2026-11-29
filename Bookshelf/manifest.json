@@ -1,0 +1,14 @@
+{
+  "name": "Ms Fatigato's Bookshelf",
+  "short_name": "Bookshelf",
+  "lang": "it",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8eddc",
+  "theme_color": "#67288a",
+  "icons": [
+    { "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,27 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function insegnante() {
+      return request.auth != null
+        && request.auth.token.email == 'paola.fatigato@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    // catalogo e disponibilità: tutti guardano, solo l'insegnante modifica
+    match /libri/{id} {
+      allow read: if true;
+      allow write: if insegnante();
+    }
+    match /pubblico/{id} {
+      allow read: if true;
+      allow write: if insegnante();
+    }
+
+    // nomi e date dei prestiti: solo l'insegnante
+    match /privato/{id} {
+      allow read, write: if insegnante();
+    }
+  }
+}

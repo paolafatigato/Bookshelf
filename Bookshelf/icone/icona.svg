@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="sfondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b1450"/>
+      <stop offset=".6" stop-color="#67288a"/>
+      <stop offset="1" stop-color="#8e3db5"/>
+    </linearGradient>
+  </defs>
+  <!-- sfondo pieno e disegno al centro: va bene anche per le icone "maskable" -->
+  <rect width="512" height="512" fill="url(#sfondo)"/>
+  <!-- libri -->
+  <g>
+    <rect x="130" y="152" width="62" height="214" rx="9" fill="#f06054"/>
+    <rect x="200" y="118" width="70" height="248" rx="9" fill="#e8c547"/>
+    <rect x="278" y="174" width="52" height="192" rx="9" fill="#49acf0"/>
+    <rect x="346" y="150" width="56" height="220" rx="9" fill="#dfec72" transform="rotate(-13 346 366)"/>
+  </g>
+  <!-- filetti sui dorsi -->
+  <g fill="#fff8e6" opacity=".85">
+    <path d="M130 180h62v10h-62zM130 328h62v10h-62zM200 148h70v10h-70zM200 328h70v10h-70zM278 202h52v10h-52zM278 328h52v10h-52z"/>
+  </g>
+  <!-- asse di legno -->
+  <rect x="96" y="366" width="320" height="34" rx="8" fill="#9a603a"/>
+  <rect x="96" y="366" width="320" height="7" rx="3" fill="#e0a86c"/>
+</svg>

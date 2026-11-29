@@ -1,0 +1,4 @@
+biblioteca-backup/
+.vscode/
+.firebase/
+*.log
