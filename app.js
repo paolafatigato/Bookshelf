@@ -575,6 +575,47 @@ function infoCefr() {
   return { tasto, spiegazione };
 }
 
+/** Adesivo "Kindly donated by ..." con scritte curve; la forma e i colori cambiano da libro a libro. */
+let contaAdesivi = 0;
+function adesivoDono(libro) {
+  if (!libro.donatoDa) return null;
+  const nome = String(libro.donatoDa);
+  const n = ++contaAdesivi;
+  const hash = [...(libro.id || nome)].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const variante = Number.isInteger(libro.adesivo) ? libro.adesivo % 5 : hash % 5;
+  // contorno: cerchio, oppure bordo a onde
+  const onde = [1, 3].includes(variante);
+  let forma = '<circle cx="60" cy="60" r="58"/>';
+  if (onde) {
+    const punti = [];
+    for (let i = 0; i < 240; i++) {
+      const t = (i / 240) * Math.PI * 2;
+      const r = 55 + 3.2 * Math.cos(t * 14);
+      punti.push((60 + r * Math.cos(t)).toFixed(1) + "," + (60 + r * Math.sin(t)).toFixed(1));
+    }
+    forma = '<polygon points="' + punti.join(" ") + '"/>';
+  }
+  const wrap = document.createElement("div");
+  wrap.className = "adesivo-dono v" + variante;
+  wrap.setAttribute("role", "img");
+  wrap.setAttribute("aria-label", "Kindly donated by " + nome);
+  wrap.innerHTML =
+    '<svg viewBox="0 0 120 120" aria-hidden="true">' +
+    '<g class="ad-fondo">' + forma + "</g>" +
+    (variante === 2 ? '<circle class="ad-giro" cx="60" cy="60" r="52"/>' : "") +
+    '<defs><path id="ad-su-' + n + '" d="M 25 60 a 35 35 0 0 1 70 0"/><path id="ad-giu-' + n + '" d="M 14 60 a 46 46 0 0 0 92 0"/></defs>' +
+    '<text class="ad-arco"><textPath href="#ad-su-' + n + '" startOffset="50%" text-anchor="middle">KINDLY DONATED BY</textPath></text>' +
+    '<text class="ad-nome"><textPath href="#ad-giu-' + n + '" startOffset="50%" text-anchor="middle"></textPath></text>' +
+    '<path class="ad-cuore" d="M60 77 C38 62 42 40 60 51 C78 40 82 62 60 77Z"/>' +
+    '<circle class="ad-punto" cx="12" cy="62" r="2"/><circle class="ad-punto" cx="108" cy="62" r="2"/>' +
+    "</svg>";
+  const t = wrap.querySelector(".ad-nome textPath");
+  t.textContent = nome;
+  // il nome segue l'arco in basso; se è lungo, si rimpicciolisce per restare dentro l'adesivo
+  wrap.querySelector(".ad-nome").style.fontSize = Math.min(17, 100 / (nome.length * 0.56)).toFixed(1) + "px";
+  return wrap;
+}
+
 function apriPannello(libro) {
   const cefr = infoCefr();
   const caratteristiche = [
@@ -590,6 +631,7 @@ function apriPannello(libro) {
   riempiPannello(
     el("header", { class: "scheda-testata", style: colori(libro) },
       copertina(libro),
+      adesivoDono(libro),
       el("div", {},
         el("h2", {}, libro.titolo),
         el("p", { class: "autore" }, libro.autore || ""),
@@ -831,6 +873,7 @@ function moduloLibro(libro = {}) {
         testo("scaffale", "Raccolta / serie", { maxLength: 60, placeholder: "es. Shakespeare", list: "lista-scaffali" }),
         suggerimenti("lista-scaffali", "scaffale"),
         testo("editore", "Editore / collana", { maxLength: 80 }),
+        testo("donatoDa", "Donato da", { maxLength: 60, placeholder: "es. Francesca" }),
         testo("livello", "Livello della collana", { maxLength: 30, placeholder: "es. Level 2", list: "lista-livelli" }),
         suggerimenti("lista-livelli", "livello"),
         campo("Livello CEFR", el("select", { name: "cefr" },

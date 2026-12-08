@@ -607,6 +607,27 @@ blockquote footer { font-size: .85rem; color: var(--pal-slate); }
 .scheda-testata > .disegnata strong { font-size: 1.3rem; }
 .scheda-testata > .disegnata small, .scheda-testata > .disegnata em { display: none; }
 .scheda-testata > div { min-width: 0; }
+/* adesivo "Kindly donated by ..." (SVG), a cavallo tra la fascia e le caselle */
+.scheda-testata { position: relative; }
+.scheda-testata > .adesivo-dono {
+  position: absolute;
+  bottom: -46px;
+  right: 18px;
+  width: 132px;
+  rotate: 9deg;
+  filter: drop-shadow(0 5px 7px rgb(10 0 16 / .35));
+  --ad-fondo: var(--pal-blush); --ad-testo: var(--pal-steel-blue);
+}
+.adesivo-dono.v1 { --ad-fondo: var(--pal-green); --ad-testo: var(--pal-lemon); rotate: -7deg; }
+.adesivo-dono.v2 { --ad-fondo: var(--pal-lemon); --ad-testo: var(--pal-forest); rotate: 12deg; }
+.adesivo-dono.v3 { --ad-fondo: var(--pal-coral); --ad-testo: var(--pal-rose-white); rotate: -4deg; }
+.adesivo-dono.v4 { --ad-fondo: var(--pal-lilac-light); --ad-testo: var(--pal-plum); rotate: 6deg; }
+.adesivo-dono svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ad-fondo > * { fill: var(--ad-fondo); }
+.ad-giro { fill: none; stroke: var(--ad-testo); stroke-width: 1.4; stroke-dasharray: 3 3; }
+.ad-arco { fill: var(--ad-testo); font: 800 9.5px/1 var(--font-testo, sans-serif); letter-spacing: .09em; }
+.ad-cuore, .ad-punto { fill: var(--ad-testo); }
+.ad-nome { fill: var(--ad-testo); font: italic 700 17px var(--font-titoli, serif); }
 .scheda-testata h2 { margin: 0 0 6px; font-size: 2rem; font-weight: 700; overflow-wrap: anywhere; }
 .scheda-testata .autore { margin-bottom: 12px; color: inherit; font-family: var(--font-titoli); font-style: italic; font-weight: 500; }
 .scheda-testata .etichetta { box-shadow: 0 2px 8px rgb(10 0 16 / .25); }
@@ -718,6 +739,7 @@ td .disegnata small, td .disegnata em { display: none; }
   #scheda-corpo > .scheda-testata { flex-grow: 0; }
   .scheda-testata { flex-direction: row; justify-content: flex-start; padding-block: 18px; text-align: left; }
   .scheda-testata > div { padding-right: 34px; }
+  .scheda-testata > .adesivo-dono { bottom: -22px; right: 8px; width: 100px; }
   .scheda-testata > .copertina { width: 70px; height: 105px; }
   .scheda-testata h2 { font-size: 1.5rem; }
   .scheda-testata > .disegnata { padding: 8px 5px 8px 10px; }

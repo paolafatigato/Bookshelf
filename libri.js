@@ -9,6 +9,8 @@
  * pagine    : numero di pagine, es. 64.
  * scaffale  : la raccolta o serie del libro.
  * copie     : quante copie fisiche hai.
+ * donatoDa : (facoltativo) chi ha regalato il libro, es. "Francesca".
+ * adesivo   : (facoltativo) stile dell'adesivo del dono, da 0 a 4 (se manca, lo sceglie il sito).
  * adulti    : true se il libro è per adulti (compare l'avviso).
  * tinta     : colore del dorso, simile alla copertina: un nome "--pal-..." di stile.css, es. "coral".
  *             Se manca, il sito sceglie un colore da solo.
@@ -390,5 +392,38 @@ const LIBRI_INIZIALI = [
     descrizione: "Princess Shuri has not trained for years, but now she must fight: for herself, for her future, for her people and for Wakanda.",
     copertina: "copertine/shuri.jpg",
     tinta: "lilac",
+  },
+  {
+    id: "little-women",
+    titolo: "Little Women",
+    autore: "Louisa May Alcott",
+    scaffale: "Altri libri",
+    genere: "Classic",
+    editore: "Penguin Readers",
+    livello: "Level 1",
+    cefr: "A1",
+    pagine: 55,
+    copie: 1,
+    descrizione: "The story of a poor American family during the Civil War. The four sisters, Meg, Jo, Beth and Amy, are very different, but together they work hard. Sometimes their lives are very happy, and sometimes they are very sad.",
+    copertina: "copertine/little-women.jpg",
+    tinta: "pale-lime",
+    donatoDa: "Francesca",
+    adesivo: 4,
+  },
+  {
+    id: "pride-prejudice",
+    titolo: "Pride and Prejudice",
+    autore: "Jane Austen",
+    scaffale: "Altri libri",
+    genere: "Romance",
+    editore: "Read Stories - Learn English",
+    livello: "",
+    cefr: "B1",
+    pagine: 102,
+    copie: 1,
+    descrizione: "Elizabeth Bennet thinks Mr Darcy is proud and rude, and he is shocked by her cold words. Love is more important than money, but is she wrong about him? A romantic comedy that will also make you laugh.",
+    copertina: "copertine/pride-prejudice.jpg",
+    tinta: "mustard",
+    donatoDa: "Francesca",
   },
 ];

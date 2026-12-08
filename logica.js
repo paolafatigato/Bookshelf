@@ -169,6 +169,7 @@ function eseguiAzione(db, azione, dati, eDocente, ora, nuovoId) {
         scaffale: pulisci(l.scaffale, 60) || "Altri libri",
         genere: pulisci(l.genere, 40),
         editore: pulisci(l.editore, 80),
+        donatoDa: pulisci(l.donatoDa, 60),
         livello: pulisci(l.livello, 30),
         cefr: pulisci(l.cefr, 10),
         pagine: Math.min(9999, Math.max(0, Math.round(Number(l.pagine)) || 0)) || "",
