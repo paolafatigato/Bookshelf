@@ -16,7 +16,7 @@ const LIVELLI_CEFR = ["Italiano", "Pre-A1", "A1", "A1+", "A2", "A2+", "B1", "B1+
 const RIPIANI_CEFR = { "Pre-A1": "A1 e Pre-A1", "A1": "A1 e Pre-A1", "A1+": "A1 e Pre-A1", "A2": "A2 e A2+", "A2+": "A2 e A2+" };
 
 // tinte chiare scelte in libri.js: sopra ci va la scritta scura
-const TINTE_CHIARE = ["mustard", "lime", "sky", "aqua", "salmon", "lilac", "rose-white"];
+const TINTE_CHIARE = ["mustard", "lime", "sky", "aqua", "salmon", "lilac", "rose-white", "pink", "blush", "lemon", "wheat", "cream", "pale-lime", "ivory", "lilac-light", "lavender", "cool-grey"];
 
 // colori delle copertine disegnate: [sfondo, testo]
 const TINTE = [

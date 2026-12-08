@@ -423,7 +423,7 @@ const LIBRI_INIZIALI = [
     copie: 1,
     descrizione: "Elizabeth Bennet thinks Mr Darcy is proud and rude, and he is shocked by her cold words. Love is more important than money, but is she wrong about him? A romantic comedy that will also make you laugh.",
     copertina: "copertine/pride-prejudice.jpg",
-    tinta: "mustard",
+    tinta: "pink",
     donatoDa: "Francesca",
   },
 ];
