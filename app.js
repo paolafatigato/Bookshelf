@@ -310,6 +310,10 @@ function prendi(id) {
   nodo.classList.add("aperto", "girato");
   originale.classList.add("preso");
   document.body.classList.add("libro-in-mano");
+  // la luce si concentra dove sta il libro
+  const luogo = postoInMano(nodo);
+  document.body.style.setProperty("--fx", luogo.x + "px");
+  document.body.style.setProperty("--fy", luogo.y + "px");
   inMano = { id, nodo };
   if (avevaFocus) nodo.focus({ preventScroll: true });
 }
@@ -423,25 +427,43 @@ const larghezzaScaffali = () => Math.min(1150, document.documentElement.clientWi
 function disponi(gruppi) {
   const scala = matchMedia("(max-width: 640px)").matches ? 0.82 : 1;
   const posto = larghezzaScaffali() - 220; // margini e spazio per un libro aperto
-  const ripiani = [];
-  let occupato = 0;
+  const larghi = [];
+  const ripiani = []; // ogni ripiano: { gruppi, occupato }
   gruppi.forEach(([nome, libri], i) => {
     const dorsi = libri.reduce((somma, l) => somma + spessore(l) * scala + 3, 0);
     const largo = Math.max(dorsi, nome.length * 9 + 30); // l'etichetta può essere più larga dei libri
-    if (!ripiani.length || occupato + 40 + largo > posto) {
-      ripiani.push([]);
-      occupato = largo;
-    } else occupato += 40 + largo; // 40 = fermalibro e spazi
-    ripiani[ripiani.length - 1].push({ nome, libri, tinta: TINTE[i % TINTE.length] });
+    const ultimo = ripiani[ripiani.length - 1];
+    const gr = { nome, libri, tinta: TINTE[i % TINTE.length], largo };
+    if (!ultimo || ultimo.occupato + 40 + largo > posto) ripiani.push({ gruppi: [gr], occupato: largo });
+    else { ultimo.gruppi.push(gr); ultimo.occupato += 40 + largo; } // 40 = fermalibro e spazi
   });
+  // il gatto sta sul ripiano con più spazio libero. Se lo spazio c'è già in parte, lo allargo
+  // spostando l'ultimo gruppo sul ripiano sotto (se ci sta); se non c'è spazio, niente gatto.
+  const min = GATTO_MIN * scala, max = GATTO_MAX * scala;
+  let scelto = null;
+  ripiani.forEach((r) => { if (!scelto || posto - r.occupato > posto - scelto.occupato) scelto = r; });
+  if (scelto) {
+    const k = ripiani.indexOf(scelto), sotto = ripiani[k + 1];
+    if (posto - scelto.occupato - 40 < max && scelto.gruppi.length > 1 && sotto) {
+      const gr = scelto.gruppi[scelto.gruppi.length - 1];
+      if (sotto.occupato + 40 + gr.largo <= posto) {
+        scelto.gruppi.pop();
+        scelto.occupato -= 40 + gr.largo;
+        sotto.gruppi.unshift(gr);
+        sotto.occupato += 40 + gr.largo;
+      }
+    }
+    const libero = posto - scelto.occupato - 40;
+    scelto.gatto = libero >= min ? Math.round(Math.min(max, libero)) : 0;
+  }
   return ripiani;
 }
 
 /** Un'asse di legno con uno o più gruppi di libri, separati da un fermalibro. */
-function ripiano(gruppi) {
+function ripiano(gruppi, gatto = 0) {
   const conTarghette = stato.divisione !== "tutti";
   const fila = el("div", { class: "ripiano", "data-nome": gruppi.map((g) => g.nome).join("|") },
-    gruppi.flatMap(({ nome, libri, tinta }, i) => [
+    [gatto ? creaGatto(gatto) : null, ...gruppi.flatMap(({ nome, libri, tinta }, i) => [
       i ? el("span", { class: "fermalibro", "aria-hidden": "true" }) : null,
       el("div", { class: "gruppo" + (conTarghette ? "" : " senza-targhetta") },
         el("div", { class: "fila-libri" }, libri.map(volume)),
@@ -449,7 +471,7 @@ function ripiano(gruppi) {
           ? el("h2", { class: "targhetta", style: `--sfondo:var(${tinta[0]});--testo:var(${tinta[1]})` }, nome)
           : null
       ),
-    ]));
+    ])]);
   const freccia = (verso, simbolo, etichetta) =>
     el("button", {
       type: "button",
@@ -501,8 +523,8 @@ function disegnaLibreria() {
     [l.titolo, l.autore, l.editore, l.livello, l.cefr, l.genere, l.scaffale].join(" ").toLowerCase().includes(q)
   );
 
-  const sezioni = disponi(raggruppa(visibili)).map((gruppi) =>
-    el("section", { class: "scaffale" }, ripiano(gruppi)));
+  const sezioni = disponi(raggruppa(visibili)).map(({ gruppi, gatto }) =>
+    el("section", { class: "scaffale" }, ripiano(gruppi, gatto)));
 
   // ridisegnando, ogni ripiano resta dove era stato fatto scorrere
   const posizioni = new Map(

@@ -1,3 +1,22 @@
+/* ---------- giorno e notte ----------
+   I colori che cambiano sono registrati, così passano da uno all'altro con dolcezza. */
+@property --parete-base { syntax: "<color>"; inherits: true; initial-value: #f7ecd9; }
+@property --parete-luce { syntax: "<color>"; inherits: true; initial-value: #fff7e8; }
+@property --parete-riga { syntax: "<color>"; inherits: true; initial-value: rgb(103 40 138 / .045); }
+@property --testo-pagina { syntax: "<color>"; inherits: true; initial-value: #1f2a6b; }
+@property --titolo { syntax: "<color>"; inherits: true; initial-value: #67288a; }
+@property --titolo-em { syntax: "<color>"; inherits: true; initial-value: #c42a7e; }
+@property --scritta-calda { syntax: "<color>"; inherits: true; initial-value: #7a5244; }
+@property --legno-ombra { syntax: "<color>"; inherits: true; initial-value: #4a2a14; }
+@property --legno-scuro { syntax: "<color>"; inherits: true; initial-value: #8a5430; }
+@property --legno-medio { syntax: "<color>"; inherits: true; initial-value: #b07645; }
+@property --legno-chiaro { syntax: "<color>"; inherits: true; initial-value: #efc088; }
+
+html {
+  transition: --parete-base .7s, --parete-luce .7s, --parete-riga .7s, --testo-pagina .7s, --titolo .7s,
+    --titolo-em .7s, --scritta-calda .7s, --legno-ombra .7s, --legno-scuro .7s, --legno-medio .7s, --legno-chiaro .7s;
+}
+
 :root {
   --coral: #f05f4b;
   --coral-soft: #f7836d;
@@ -48,19 +67,62 @@
   --pal-rose-white: #fff1ef;
   --pal-purple: #8e3db5;
   --pal-plum: #67288a;
+
+  /* ---------- di giorno: parete color latte, legno di quercia al miele ---------- */
+  --parete-base: #f7ecd9;
+  --parete-luce: #fff7e8;
+  --parete-riga: rgb(103 40 138 / .045);
+  --testo-pagina: var(--navy);
+  --titolo: var(--pal-plum);
+  --titolo-em: #c42a7e;
+  --scritta-calda: var(--pal-brown);
+  --accento: var(--pal-purple);
+  --testo-attenuato: var(--pal-slate);
+  --pannello: rgb(255 255 255 / .82);
+  --pannello-bordo: rgb(122 82 68 / .14);
+  --carta: #fffaf3;
+  --carta-chiara: #ffffff;
+  --legno-ombra: #4a2a14;
+  --legno-scuro: #8a5430;
+  --legno-medio: #b07645;
+  --legno-chiaro: #efc088;
+}
+
+/* ---------- di sera: parete viola inchiostro, la carta resta calda alla luce della lampada ---------- */
+[data-tema="notte"] {
+  color-scheme: dark;
+  --parete-base: #17102b;
+  --parete-luce: #382363;
+  --parete-riga: rgb(255 255 255 / .03);
+  --testo-pagina: #f1e7ff;
+  --titolo: #f3e2ff;
+  --titolo-em: #ff8fc8;
+  --scritta-calda: #f2d3a2;
+  --accento: #dcb0ff;
+  --testo-attenuato: #bcb1de;
+  --pannello: rgb(36 24 70 / .8);
+  --pannello-bordo: rgb(255 255 255 / .12);
+  --carta: #f2e5cf;
+  --carta-chiara: #f9efdc;
+  --legno-ombra: #26130a;
+  --legno-scuro: #4a2b18;
+  --legno-medio: #68402a;
+  --legno-chiaro: #b4814f;
 }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
 body {
+  position: relative;
   margin: 0;
   font-family: var(--font-testo);
-  /* carta da parati: puntini leggeri su fondo crema */
+  /* parete: luce morbida in alto e righe sottili di carta da parati */
   background:
-    radial-gradient(rgb(122 82 68 / .09) 1px, transparent 1.5px) 0 0 / 22px 22px,
-    linear-gradient(var(--pal-rose-white), var(--pal-cream)) top / 100% 420px no-repeat var(--pal-cream);
-  color: var(--navy);
+    radial-gradient(ellipse 80% 380px at 50% 0, var(--parete-luce), transparent),
+    repeating-linear-gradient(90deg, transparent 0 54px, var(--parete-riga) 54px 56px),
+    var(--parete-base);
+  color: var(--testo-pagina);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -78,7 +140,7 @@ h1, h2, h3 { font-family: var(--font-titoli); line-height: 1.15; margin: 0 0 .5e
   max-width: 1150px;
   margin: 0 auto;
   padding: 28px 16px 0;
-  color: var(--pal-plum);
+  color: var(--titolo);
 }
 .testata h1 {
   display: flex;
@@ -89,7 +151,7 @@ h1, h2, h3 { font-family: var(--font-titoli); line-height: 1.15; margin: 0 0 .5e
   font-weight: 700;
   letter-spacing: -.015em;
 }
-.testata h1 em { font-weight: 500; color: var(--pal-magenta); }
+.testata h1 em { font-weight: 500; color: var(--titolo-em); }
 .logo {
   display: grid;
   place-items: center;
@@ -103,7 +165,7 @@ h1, h2, h3 { font-family: var(--font-titoli); line-height: 1.15; margin: 0 0 .5e
   border-radius: 32%;
   rotate: -6deg;
 }
-.testata p { margin: 6px 0 0; font-family: var(--font-mano); font-size: 1.55rem; font-weight: 700; line-height: 1.15; color: var(--pal-brown); }
+.testata p { margin: 6px 0 0; font-family: var(--font-mano); font-size: 1.55rem; font-weight: 700; line-height: 1.15; color: var(--scritta-calda); }
 
 .avviso {
   background: var(--pal-lemon);
@@ -158,8 +220,8 @@ input[type="checkbox"] { accent-color: var(--pal-purple); width: 18px; height: 1
   align-items: center;
   margin-bottom: 28px;
   padding: 18px 20px;
-  background: rgb(255 255 255 / .82);
-  border: 1px solid rgb(122 82 68 / .14);
+  background: var(--pannello);
+  border: 1px solid var(--pannello-bordo);
   border-radius: 22px;
   box-shadow: var(--ombra);
 }
@@ -191,7 +253,7 @@ input[type="checkbox"] { accent-color: var(--pal-purple); width: 18px; height: 1
   font-family: var(--font-mano);
   font-size: 1.4rem;
   font-weight: 700;
-  color: var(--pal-purple);
+  color: var(--accento);
 }
 .dividi .chips { font-family: var(--font-testo); }
 
@@ -232,7 +294,7 @@ input[type="checkbox"] { accent-color: var(--pal-purple); width: 18px; height: 1
   background:
     /* venature */
     repeating-linear-gradient(178.6deg, transparent 0 5px, rgb(60 25 5 / .16) 5px 6px, transparent 6px 11px, rgb(255 220 170 / .09) 11px 13px) bottom / 100% 41px no-repeat,
-    linear-gradient(to top, #3f2010 0 6px, #7a4526 6px, #9a603a 41px, #e0a86c 41px 44px, transparent 44px);
+    linear-gradient(to top, var(--legno-ombra) 0 6px, var(--legno-scuro) 6px, var(--legno-medio) 41px, var(--legno-chiaro) 41px 44px, transparent 44px);
 }
 /* ombra sotto l'asse */
 .scorrimento::after {
@@ -448,16 +510,57 @@ input[type="checkbox"] { accent-color: var(--pal-purple); width: 18px; height: 1
 .libro.in-mano:focus-visible .pagina { outline: 3px solid var(--pal-sky); outline-offset: 4px; }
 .in-mano .disegnata strong { font-size: calc(var(--k) * 19); }
 .in-mano .disegnata small, .in-mano .disegnata em { font-size: calc(var(--k) * 13); }
-/* il resto della pagina va un po' in ombra */
+/* apertura: il libro arriva con un piccolo slancio e la copertina rimbalza appena sulla cerniera */
+.libro.in-mano.aperto { transition: transform 1s cubic-bezier(.2, .9, .25, 1.07); }
+.libro.in-mano.aperto .volume { transition: transform 1s cubic-bezier(.2, .9, .25, 1.07); }
+.libro.in-mano.girato .fronte { transition: transform 1.05s cubic-bezier(.3, 1.3, .45, 1) .2s; }
+/* ombra sul piano, che si allarga mentre il libro si apre */
+.libro.in-mano::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 90%;
+  left: -8%;
+  width: 116%;
+  height: 22%;
+  background: radial-gradient(closest-side, rgb(10 0 16 / .5), transparent);
+  opacity: 0;
+  scale: .6 1;
+  transition: opacity .8s, scale .8s;
+  pointer-events: none;
+}
+.libro.in-mano.girato::after { opacity: 1; scale: 1 1; }
+/* la prima pagina si illumina, come sotto una lampada */
+.pagina::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 2px 5px 5px 2px;
+  background: linear-gradient(155deg, rgb(255 236 190 / .34), transparent 58%);
+  opacity: 0;
+  transition: opacity 1s .5s;
+  pointer-events: none;
+}
+.libro.in-mano.girato .pagina::after { opacity: 1; }
+/* l'interno della copertina è in ombra vicino alla cerniera */
+.interno::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(270deg, rgb(60 30 10 / .32), transparent 34%);
+  pointer-events: none;
+}
+
+/* il resto della stanza va in penombra e la luce resta sul libro */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 3;
-  background: rgb(40 15 50 / .35);
+  background: radial-gradient(ellipse 62% 72% at var(--fx, 40%) var(--fy, 50%), rgb(255 238 200 / .1) 0, rgb(30 12 50 / .42) 55%, rgb(18 6 32 / .68) 100%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity .6s;
+  transition: opacity .7s;
 }
 body.libro-in-mano::after { opacity: 1; }
 
@@ -498,7 +601,7 @@ body.libro-in-mano::after { opacity: 1; }
 .etichetta.no, .etichetta.richiesto { background: var(--pal-blush); color: var(--pal-plum); }
 .etichetta.prestato { background: var(--pal-aqua); color: var(--pal-forest); }
 
-.vuoto { text-align: center; color: var(--pal-slate); padding: 32px 0; }
+.vuoto { text-align: center; color: var(--testo-attenuato); padding: 32px 0; }
 
 /* ---------- finestra ---------- */
 dialog {
@@ -508,7 +611,7 @@ dialog {
   border-top: 8px solid var(--pal-plum);
   border-radius: 22px;
   padding: 28px;
-  background: #fffaf3;
+  background: var(--carta);
   color: var(--navy);
   box-shadow: 0 30px 80px rgb(10 0 16 / .45);
 }
@@ -538,7 +641,7 @@ dialog::backdrop { background: rgb(30 10 45 / .6); backdrop-filter: blur(4px); }
 details summary { cursor: pointer; font-weight: 600; color: var(--pal-purple); margin: 10px 0; }
 blockquote {
   margin: 0 0 12px;
-  background: var(--pal-white);
+  background: var(--carta-chiara);
   border-left: 7px solid var(--pal-lilac);
   border-radius: 10px;
   padding: 10px 16px;
@@ -560,7 +663,8 @@ blockquote footer { font-size: .85rem; color: var(--pal-slate); }
   width: var(--larghezza-scheda);
   overflow-y: auto;
   scrollbar-width: thin;
-  background: #fffaf3;
+  background: var(--carta);
+  color: var(--navy);
   box-shadow: -12px 0 40px rgb(40 10 55 / .22);
   z-index: 5;
   translate: 110% 0;
@@ -637,7 +741,7 @@ p.per-adulti { margin: 0 0 16px; padding: 10px 14px; border-left: 5px solid var(
 .caratteristiche { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
 .caratteristiche > div {
   padding: 10px 14px 12px;
-  background: var(--pal-white);
+  background: var(--carta-chiara);
   border: 1px solid #efe2cd;
   border-radius: 14px;
   box-shadow: 0 3px 10px rgb(122 82 68 / .08);
@@ -675,7 +779,7 @@ p.per-adulti { margin: 0 0 16px; padding: 10px 14px; border-left: 5px solid var(
   color: var(--pal-night);
   font-size: .85rem;
 }
-.pannello { background: var(--pal-white); border: 1px solid rgb(122 82 68 / .14); border-radius: 22px; padding: clamp(14px, 3vw, 28px); box-shadow: var(--ombra); }
+.pannello { background: var(--carta-chiara); color: var(--navy); border: 1px solid rgb(122 82 68 / .14); border-radius: 22px; padding: clamp(14px, 3vw, 28px); box-shadow: var(--ombra); }
 .pannello h3 { margin-top: 32px; }
 .pannello > blockquote { background: var(--pal-rose-white); }
 .barra { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; margin-bottom: 14px; }
@@ -749,3 +853,198 @@ td .disegnata small, td .disegnata em { display: none; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* =====================================================
+   La parete: finestra, quadro, orologio, lampada, gatto
+   ===================================================== */
+.lampada, .gatto {
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* finestra ad arco: il cielo cambia con il tema */
+.finestra-cielo {
+  position: absolute;
+  z-index: -1; /* sulla parete, dietro a tutto il resto */
+  top: 64px;
+  left: max(8px, calc(50% - 765px));
+  width: clamp(220px, 20vw, 340px);
+  aspect-ratio: 340 / 590;
+  padding: 0;
+  border-radius: 999px 999px 6px 6px;
+  border: clamp(8px, .9vw, 13px) solid var(--legno-medio);
+  outline-offset: 4px;
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+  box-shadow: 0 10px 0 var(--legno-ombra), 0 24px 36px rgb(10 0 16 / .22);
+}
+.cielo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background: linear-gradient(#7fcbf5, #e6f6ff);
+  transition: background .7s;
+}
+[data-tema="notte"] .cielo { background: linear-gradient(#0b0830, #3a2a7a); }
+.finestra-cielo::before, .finestra-cielo::after { content: ""; position: absolute; z-index: 2; background: var(--legno-medio); }
+.finestra-cielo::before { left: calc(50% - 4px); top: 0; bottom: 0; width: 8px; }
+.finestra-cielo::after { left: 0; right: 0; top: 56%; height: 8px; }
+.sole, .luna, .nuvola, .puntini-cielo { position: absolute; display: block; }
+.sole {
+  left: 56%; top: 15%; width: 22%; aspect-ratio: 1; border-radius: 50%;
+  background: #ffd75e;
+  transition: translate .8s cubic-bezier(.4, 0, .2, 1), opacity .8s;
+}
+[data-tema="notte"] .sole { translate: -40px 220px; opacity: 0; }
+.luna {
+  left: 20%; top: 14%; width: 20%; aspect-ratio: 1; border-radius: 50%;
+  background: #f6efd8;
+  box-shadow: inset -12px -5px 0 #d9d0b4;
+  translate: 40px 220px; opacity: 0;
+  transition: translate .8s cubic-bezier(.4, 0, .2, 1), opacity .8s;
+}
+[data-tema="notte"] .luna { translate: 0 0; opacity: 1; }
+.nuvola {
+  left: 8%; top: 40%; width: 40px; height: 12px; border-radius: 99px; background: #fff;
+  scale: 2.2; transform-origin: 0 50%;
+  box-shadow: 14px -7px 0 -1px #fff, 26px 0 0 1px #fff;
+  animation: nuvola-passa 40s linear infinite;
+  transition: opacity .6s;
+}
+[data-tema="notte"] .nuvola { opacity: 0; }
+.puntini-cielo {
+  inset: 0; opacity: 0; transition: opacity .8s;
+  background:
+    radial-gradient(1.5px 1.5px at 20% 15%, #fff, transparent),
+    radial-gradient(1px 1px at 70% 12%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 84% 38%, #fff, transparent),
+    radial-gradient(1px 1px at 12% 45%, #fff, transparent),
+    radial-gradient(1px 1px at 55% 30%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 40% 8%, #fff, transparent);
+}
+[data-tema="notte"] .puntini-cielo { opacity: 1; animation: scintilla 3.2s ease-in-out infinite alternate; }
+@keyframes nuvola-passa { from { translate: -90px 0; } to { translate: 280px 0; } }
+@keyframes scintilla { from { opacity: .55; } to { opacity: 1; } }
+
+/* sorprese della finestra: un uccellino di giorno, una stella cadente di sera */
+.uccello, .stella-cadente { position: absolute; z-index: 1; display: block; pointer-events: none; }
+.uccello {
+  left: -20px; top: 26%; width: 16px; height: 8px;
+  border-top: 2.5px solid #3a2230; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  animation: uccello-vola 2.6s ease-in-out forwards; scale: 2;
+}
+.uccello::after { content: ""; position: absolute; left: 11px; top: -2px; width: 14px; height: 8px; border-top: 2.5px solid #3a2230; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+@keyframes uccello-vola { 0% { translate: 0 0; } 50% { translate: 110px -24px; } 100% { translate: 240px 16px; } }
+.stella-cadente {
+  left: 70%; top: 8%; width: 36px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #fff);
+  rotate: 35deg; opacity: 0; scale: 2.4; transform-origin: 100% 50%;
+  animation: stella-cade 1.2s ease-in forwards;
+}
+@keyframes stella-cade { 0% { translate: 0 0; opacity: 0; } 20% { opacity: 1; } 100% { translate: -90px 64px; opacity: 0; } }
+
+/* lampada a sospensione, appesa al soffitto nel margine a destra: si tira il cordino */
+.lampada {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 575px + 36px);
+  width: 96px;
+  z-index: 2;
+  border-radius: 12px;
+}
+.lampada svg { position: relative; z-index: 1; display: block; width: 100%; height: auto; overflow: visible; }
+.paralume { fill: var(--pal-plum); }
+.lampadina { fill: #d9cfc0; transition: fill .5s; }
+[data-tema="notte"] .lampadina { fill: #ffe9a8; }
+.cordino { transition: translate .15s; }
+.lampada:active .cordino { translate: 0 10px; }
+/* il cerchio di luce sulla parete, solo di sera */
+.lampada::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 150px;
+  width: 300px;
+  height: 240px;
+  translate: -50% 0;
+  background: radial-gradient(closest-side, rgb(255 226 150 / .26), transparent);
+  opacity: 0;
+  transition: opacity .8s;
+  pointer-events: none;
+}
+[data-tema="notte"] .lampada::before { opacity: .8; }
+/* margini stretti: la lampada diventa un tasto d’angolo, senza cavo */
+@media (max-width: 1419px) {
+  .lampada { position: fixed; top: auto; left: auto; right: 12px; bottom: 12px; width: 54px; height: 98px; overflow: hidden; z-index: 6; }
+  .lampada svg { margin-top: -54px; }
+  .cavo-linea, .lampada::before { display: none; }
+}
+
+/* gatto sdraiato di lato, in fila con i libri sul primo ripiano (lo crea gatto.js) */
+.gatto { position: relative; flex: 0 0 auto; align-self: flex-end; width: var(--gatto-l, 190px); margin-bottom: 30px; }
+.gatto svg { display: block; width: 100%; height: auto; overflow: visible; }
+[data-tema="notte"] .gatto svg { filter: brightness(.8); }
+.occhi-chiusi, .occhi-felici { display: none; }
+.gatto:not(.sveglio) .occhi-aperti { display: none; }
+.gatto:not(.sveglio) .occhi-chiusi { display: inline; }
+.gatto.felice .occhi-aperti, .gatto.felice .occhi-chiusi { display: none; }
+.gatto.felice .occhi-felici { display: inline; }
+.pupilla { transition: translate .08s linear; }
+/* ogni tanto la coda si muove */
+.coda { transform-origin: 164px 94px; animation: coda-ogni-tanto 9s ease-in-out infinite; }
+.gatto.felice .coda { animation: coda-dondola .5s ease-in-out 5 alternate; }
+.respiro { transform-origin: 90px 100px; animation: respiro 4s ease-in-out infinite; }
+@keyframes respiro { 50% { scale: 1 1.035; } }
+@keyframes coda-ogni-tanto { 0%, 70%, 100% { rotate: 0deg; } 74% { rotate: 10deg; } 78% { rotate: -5deg; } 82% { rotate: 9deg; } 88% { rotate: 0deg; } }
+@keyframes coda-dondola { from { rotate: -6deg; } to { rotate: 12deg; } }
+.cuoricino { position: absolute; z-index: 2; bottom: 100%; width: 16px; height: 16px; color: var(--pal-magenta); pointer-events: none; animation: cuore-sale 1.6s ease-out forwards; }
+@keyframes cuore-sale { from { translate: 0 0; opacity: 1; scale: .6; } to { translate: var(--dx, 0px) -64px; opacity: 0; scale: 1.1; } }
+
+/* torcia: di sera la parete è in penombra e una luce segue il mouse */
+.torcia {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle 300px at var(--mx, 50%) var(--my, 30%), transparent 0, rgb(6 2 20 / .34) 100%);
+  opacity: 0;
+  transition: opacity .8s;
+}
+[data-tema="notte"] .torcia { opacity: 1; }
+@media (hover: none) { .torcia { display: none; } }
+
+/* sorprese del logo e del codice segreto */
+.logo { cursor: pointer; user-select: none; }
+.pioggia { position: fixed; inset: 0; z-index: 9; overflow: hidden; pointer-events: none; }
+.libro-cade {
+  position: absolute; top: -50px; left: var(--x); width: 16px; height: 24px; border-radius: 2px 3px 3px 2px;
+  background: linear-gradient(90deg, rgb(10 0 16 / .3), transparent 30%), var(--c);
+  box-shadow: 0 3px 5px rgb(10 0 16 / .25);
+  animation: libro-cade var(--d) cubic-bezier(.4, 0, 1, .9) var(--ritardo) forwards;
+}
+@keyframes libro-cade { to { translate: var(--s) 110vh; rotate: var(--r); } }
+html.arcobaleno .dorso { animation: arcobaleno 6s linear; }
+@keyframes arcobaleno { to { filter: hue-rotate(360deg); } }
+
+@media (max-width: 640px) {
+  .finestra-cielo { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+}
+
+/* di sera i controlli sul pannello diventano scuri, per non abbagliare */
+[data-tema="notte"] .filtri input[type="search"] { background: #2a1c4e; border-color: rgb(255 255 255 / .18); color: #f3e2ff; }
+[data-tema="notte"] .filtri input::placeholder { color: #bcb1de; opacity: 1; }
+[data-tema="notte"] .filtri .chip { background: rgb(255 255 255 / .08); border-color: rgb(255 255 255 / .2); color: #f3e2ff; }
+[data-tema="notte"] .filtri .chip.attivo { background: var(--pal-purple); border-color: var(--pal-lilac); color: #fff; }
+
+@media (max-width: 900px) { .finestra-cielo { display: none; } }
+
