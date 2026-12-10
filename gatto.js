@@ -1,5 +1,6 @@
 /* Il gatto della libreria: sdraiato di lato sul primo ripiano, in fila con i libri.
-   Dorme; quando il mouse si muove apre gli occhi e li segue; al clic fa le fusa. */
+   Dorme; quando il mouse si muove apre gli occhi e li segue; al clic fa le fusa.
+   A volte invece è accoccolato sulla mensola con la coda a penzoloni e dorme sodo: muove orecchie, baffi e coda. */
 
 // larghezza minima e massima del gatto: i libri sono alti 250–290 px, il gatto sdraiato deve stare in proporzione
 const GATTO_MIN = 230, GATTO_MAX = 360;
@@ -21,16 +22,39 @@ const GATTO_SVG = `<svg viewBox="0 0 200 106" aria-hidden="true">
   <g class="occhi-felici" fill="none" stroke="#3a2230" stroke-width="2.8" stroke-linecap="round"><path d="M46 64q11-13 22 0M84 64q11-13 22 0"/></g>
 </svg>`;
 
+// la coda a penzoloni: otto anelli uno dentro l'altro, così la stessa piccola rotazione la arriccia tutta
+const CODA_PENZOLONI = Array.from({ length: 8 }, (_, i) => 84 + (7 - i) * 7).reduce(
+  (dentro, y) => `<g class="anello" style="transform-origin:186px ${y}px"><path d="M186 ${y}v7"/>${dentro}</g>`, "");
+
+const GATTO_NANNA_SVG = `<svg viewBox="0 -14 200 106" aria-hidden="true">
+  <path class="pancia" d="M56 90V86C56 54 85 28 121 28h8c36 0 65 26 65 58v4Z" fill="#f0a35e"/>
+  <path d="M8 90C8 66 30 46 56 46s48 20 48 44Z" fill="#f0a35e"/>
+  <g fill="#f0a35e" stroke="#f0a35e" stroke-width="5" stroke-linejoin="round">
+    <path class="orecchio-sx" d="M23 60 28 36 46 49Z"/>
+    <path class="orecchio-dx" d="M56 48 73 32 79 57Z"/>
+  </g>
+  <g class="occhi-felici" fill="none" stroke="#3a2230" stroke-width="2.6" stroke-linecap="round"><path d="M22 72q7-9 14 0M54 72q7-9 14 0"/></g>
+  <circle cx="45" cy="78" r="3.5" fill="#fd6e72"/>
+  <g fill="none" stroke="#fdf9de" stroke-width="2" stroke-linecap="round">
+    <path class="baffi-sx" d="M37 80 13 76M37 82 14 89"/>
+    <path class="baffi-dx" d="M53 80 77 76M53 82 76 89"/>
+  </g>
+  <g fill="none" stroke="#f0a35e" stroke-width="13" stroke-linecap="round">${CODA_PENZOLONI}</g>
+</svg>`;
+
+// la posa si sceglie una volta per visita: cercando o filtrando il gatto non cambia
+const GATTO_IN_NANNA = Math.random() < 0.5;
+
 const CUORE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11Z"/></svg>';
 
 function creaGatto(larghezza) {
   const gatto = document.createElement("button");
   gatto.type = "button";
   gatto.id = "btn-gatto";
-  gatto.className = "gatto";
+  gatto.className = GATTO_IN_NANNA ? "gatto nanna" : "gatto";
   gatto.style.setProperty("--gatto-l", larghezza + "px");
   gatto.setAttribute("aria-label", "Il gatto sullo scaffale: accarezzalo");
-  gatto.innerHTML = GATTO_SVG;
+  gatto.innerHTML = GATTO_IN_NANNA ? GATTO_NANNA_SVG : GATTO_SVG;
   let calmo = null;
   gatto.addEventListener("click", () => {
     gatto.classList.add("felice");

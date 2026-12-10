@@ -1003,6 +1003,30 @@ td .disegnata small, td .disegnata em { display: none; }
 @keyframes respiro { 50% { scale: 1 1.035; } }
 @keyframes coda-ogni-tanto { 0%, 70%, 100% { rotate: 0deg; } 74% { rotate: 10deg; } 78% { rotate: -5deg; } 82% { rotate: 9deg; } 88% { rotate: 0deg; } }
 @keyframes coda-dondola { from { rotate: -6deg; } to { rotate: 12deg; } }
+/* la nanna sulla mensola: un giro di 12 secondi in cui respira, drizza le orecchie, vibra i baffi e muove la coda */
+/* la coda scende sotto la mensola: quel ripiano si allunga in basso senza spostare nulla (l’asse resta dov’era) */
+.scorrimento:has(.nanna) { display: flow-root; }
+.ripiano:has(.nanna) {
+  padding-bottom: 72px;
+  margin-bottom: -66px;
+  background-position: left bottom 66px, left top;
+  background-size: 100% 41px, 100% calc(100% - 66px);
+  background-repeat: no-repeat;
+}
+.gatto.nanna { z-index: 1; } /* la coda sta davanti all’ombra dell’asse */
+.gatto.nanna.felice .occhi-felici { display: inline; }
+.pancia { transform-origin: 125px 90px; animation: pancia 12s infinite; }
+.anello .anello { animation: anello 12s infinite; }
+.orecchio-sx { transform-origin: 35px 55px; animation: orecchio-sx 12s infinite both; }
+.orecchio-dx { transform-origin: 68px 53px; animation: orecchio-dx 12s infinite both; }
+.baffi-sx { transform-origin: 37px 81px; animation: baffi-sx 12s infinite both; }
+.baffi-dx { transform-origin: 53px 81px; animation: baffi-dx 12s infinite both; }
+@keyframes pancia { 10%, 46.7%, 56.7% { scale: 1 1.12; } 6.7%, 16.7%, 26.7%, 53.3% { scale: 1 1; } 20% { scale: 1 1.18; } }
+@keyframes anello { 6.7% { rotate: 0deg; } 10%, 46.7%, 56.7% { rotate: 10deg; } 16.7%, 53.3% { rotate: -5deg; } 20% { rotate: 30deg; } 26.7% { rotate: -2deg; } }
+@keyframes orecchio-sx { 0% { rotate: -5deg; } 6.7%, 93.3%, 100% { rotate: 9deg; } 13.3%, 26.7%, 60%, 80% { rotate: 0deg; } 33.3%, 40% { rotate: -15deg; } 46.7%, 53.3% { rotate: 15deg; } }
+@keyframes orecchio-dx { 0%, 6.7%, 93.3%, 100% { rotate: 3deg; } 13.3%, 26.7%, 36.7%, 38%, 40%, 41.3%, 60%, 61.3%, 62.7%, 64%, 80% { rotate: 0deg; } 33.3%, 37.3%, 40.7%, 60.7%, 63.3% { rotate: -11deg; } 46.7%, 53.3% { rotate: 10deg; } }
+@keyframes baffi-sx { 6.7%, 10%, 20%, 26.7% { rotate: 0deg; } 16.7%, 53.3% { rotate: -5deg; } 46.7%, 56.7% { rotate: 10deg; } }
+@keyframes baffi-dx { 6.7%, 16.7%, 46.7% { rotate: 0deg; } 10%, 26.7% { rotate: 10deg; } 20%, 56.7% { rotate: -5deg; } 53.3% { rotate: 5deg; } }
 .cuoricino { position: absolute; z-index: 2; bottom: 100%; width: 16px; height: 16px; color: var(--pal-magenta); pointer-events: none; animation: cuore-sale 1.6s ease-out forwards; }
 @keyframes cuore-sale { from { translate: 0 0; opacity: 1; scale: .6; } to { translate: var(--dx, 0px) -64px; opacity: 0; scale: 1.1; } }
 
